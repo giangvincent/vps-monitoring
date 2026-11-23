@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPS Monitor</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div id="login" class="overlay hidden">
+  <form id="login-form" class="card login-card">
+    <h1>VPS Monitor</h1>
+    <p class="muted">Paste the panel token (printed by <code>vps-site-setup.sh panel</code>).</p>
+    <input id="login-token" type="password" placeholder="panel token" autocomplete="off" autofocus>
+    <button type="submit">Unlock</button>
+    <p id="login-error" class="error"></p>
+  </form>
+</div>
+
+<header>
+  <div class="brand">VPS Monitor</div>
+  <div id="mini-stats" class="mini-stats"></div>
+</header>
+
+<nav>
+  <button data-tab="overview" class="active">Overview</button>
+  <button data-tab="sites">Sites</button>
+  <button data-tab="setup">Setup</button>
+  <button data-tab="deploys">Deploys</button>
+  <button data-tab="events">Events</button>
+</nav>
+
+<main>
+
+<section id="tab-overview" class="tab active">
+  <div id="overview-cards" class="cards"></div>
+</section>
+
+<section id="tab-sites" class="tab">
+  <div class="toolbar"><button id="btn-refresh-sites">Refresh</button></div>
+  <table id="sites-table" class="table">
+    <thead><tr>
+      <th>Site</th><th>Local</th><th>Public</th><th>DNS</th><th>TLS</th>
+      <th>Size</th><th>DB</th><th>Actions</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+  <div id="log-view" class="hidden">
+    <div class="toolbar"><span id="log-title"></span><button id="btn-log-close">Close</button></div>
+    <pre id="log-output"></pre>
+  </div>
+</section>
+
+<section id="tab-setup" class="tab">
+  <h2>Stack detection</h2>
+  <table id="detect-table" class="table">
+    <thead><tr><th>Tool</th><th>Status</th><th>Version</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <h2>Security</h2>
+  <div id="security-cards" class="cards"></div>
+  <h2>Add a site</h2>
+  <form id="add-site-form" class="card form-grid">
+    <label>Hostname<input name="domain" placeholder="example.com" required></label>
+    <label>Git URL (optional)<input name="repo" placeholder="git@github.com:me/repo.git"></label>
+    <label>Type
+      <select name="type">
+        <option value="auto" selected>auto-detect from repo</option>
+        <option value="1">PHP / Laravel</option>
+        <option value="2">Node.js standalone</option>
+        <option value="3">Static frontend (Vue/React/Vite)</option>
+        <option value="4">Vite + Node.js backend</option>
+        <option value="5">Laravel + Python service</option>
+        <option value="6">Python standalone</option>
+      </select>
+    </label>
+    <label>Database
+      <select name="db">
+        <option value="none" selected>none</option>
+        <option value="mariadb">MariaDB</option>
+        <option value="postgres">PostgreSQL</option>
+      </select>
+    </label>
+    <label>GitHub repo (owner/name, optional)<input name="github" placeholder="me/my-repo"></label>
+    <div class="form-actions"><button type="submit">Provision site</button></div>
+    <p id="add-site-note" class="muted"></p>
+  </form>
+</section>
+
+<section id="tab-deploys" class="tab">
+  <h2>GitHub Actions mirror</h2>
+  <p class="muted">Needs a read-only PAT in /etc/vps-panel/github.token and a GitHub repo set per site.</p>
+  <div class="toolbar">
+    <select id="deploy-site-select"></select>
+    <button id="btn-load-runs">Load runs</button>
+    <button id="btn-deploy-local" class="danger">Deploy now (local)</button>
+  </div>
+  <div id="runs-list"></div>
+</section>
+
+<section id="tab-events" class="tab">
+  <table id="events-table" class="table">
+    <thead><tr><th>Time</th><th>Kind</th><th>Site</th><th>Message</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+</main>
+
+<div id="stream-modal" class="overlay hidden">
+  <div class="card stream-card">
+    <div class="toolbar"><strong id="stream-title">Running…</strong>
+      <button id="btn-stream-close">Close</button></div>
+    <pre id="stream-output"></pre>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Greenfield Ubuntu 24.04 "VPS" with real systemd — safe scratch box for
+# testing vps-site-setup.sh and the panel without touching a real server.
+#
+#   ddev start
+#   docker exec -it ddev-vps-setup-test-vps bash
+#     cd /opt/repo
+#     bash vps-site-setup.sh setup     # base stack + git/deploy key
+#     bash vps-site-setup.sh panel     # panel on :9001, prints URL + token
+#   open http://localhost:9001         # from the host
+#
+# The repo is mounted read-write at /opt/repo — script edits are live inside
+# the container. Wipe and retest from scratch:
+#   ddev stop && docker rm -f ddev-vps-setup-test-vps && ddev start
+services:
+  vps:
+    container_name: ddev-${DDEV_SITENAME}-vps
+    image: jrei/systemd-ubuntu:24.04
+    hostname: vps-test
+    privileged: true
+    stop_grace_period: 10s
+    environment:
+      - container=docker
+    volumes:
+      - ../:/opt/repo:cached
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    ports:
+      - "9001:9001"
+    restart: "no"

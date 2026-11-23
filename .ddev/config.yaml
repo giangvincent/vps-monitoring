@@ -1,0 +1,6 @@
+# DDEV wrapper: its only job is to boot the sibling "vps" container below.
+# The web/db containers DDEV normally provides are unused by the test harness.
+name: vps-setup-test
+type: generic
+webserver_type: generic
+docroot: .
