@@ -6,7 +6,7 @@
   1) PHP / Laravel only (PHP-FPM)
   2) Node.js standalone (Nginx reverse proxy + systemd)
   3) Static frontend only (Vue/React/Vite build served by Nginx)
-  4) Vite + Node.js backend in same project (SPA + API)
+  4) Vite frontend + Node.js backend in same project (SPA + API)
   5) Laravel + Python service in same project (PHP app + Python sidecar)
   6) Python standalone (Nginx reverse proxy + systemd)
   auto) detect from a cloned repo
@@ -38,7 +38,7 @@
 - Env: `SITE_DIST_REL` (default `dist`/`build`).
 - Panel Deploy runs `npm ci && npm run build` in `site_dir`.
 
-## Type 4 — Vite + Node.js backend
+## Type 4 — Vite frontend + Node.js backend
 
 - Nginx: serves SPA from `public_dir=<app_dir>/<dist>` (default `dist`); proxies `<api_prefix>` (default `/api`) to `http://127.0.0.1:<port>`; SPA fallback `try_files $uri $uri/ /index.html`.
 - Systemd unit `node-<domain>`, `WorkingDirectory=<backend_dir>` (`app_dir/<backend_rel>`, default `server`), `ExecStart=<npm> run <npm_script>` (default `start`), env `NODE_ENV=production`, `PORT=<port>`.
