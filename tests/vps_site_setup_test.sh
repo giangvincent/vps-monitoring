@@ -41,4 +41,38 @@ export SITE_TYPE=3
 [[ -n "${DB_NAME+x}" && -n "${DB_USER+x}" && -n "${DB_PASS+x}" ]] \
   || fail "DB_NAME/DB_USER/DB_PASS must be defined"
 
+# --- 4. resolve_site_domain: argument wins, env var is the fallback -------
+# Bug: `site-add` only read the domain from an env var, and `sudo` strips
+# exported env vars by default -> "ERROR: Invalid hostname: " with no value.
+[[ "$(resolve_site_domain example.com)" == "example.com" ]] \
+  || fail "positional argument must be used as the domain"
+
+export SITE_DOMAIN=env.example.com
+[[ "$(resolve_site_domain)" == "env.example.com" ]] \
+  || fail "SITE_DOMAIN must be used when no argument is given"
+
+[[ "$(resolve_site_domain arg.example.com)" == "arg.example.com" ]] \
+  || fail "argument must win over SITE_DOMAIN"
+
+[[ "$(resolve_site_domain EXAMPLE.COM)" == "example.com" ]] \
+  || fail "domain must be lowercased"
+
+unset SITE_DOMAIN
+[[ -z "$(resolve_site_domain)" ]] || fail "missing domain must resolve to empty"
+
+# --- 5. site-add without a domain must not print the empty-hostname error ---
+# The reported symptom was "ERROR: Invalid hostname: " — an empty value that
+# named neither the missing input nor how to supply it.
+out="$(bash -c '
+  source "$1" help >/dev/null 2>&1
+  need_root() { :; }
+  NONINTERACTIVE=1
+  main site-add
+' _ "$SCRIPT_DIR/vps-site-setup.sh" 2>&1 || true)"
+
+[[ "$out" != *"Invalid hostname: "* ]] \
+  || fail "site-add must not report an empty hostname as invalid: $out"
+[[ "$out" == *"No domain supplied"* ]] \
+  || fail "site-add must explain that no domain was supplied: $out"
+
 printf 'ok: vps-site-setup\n'
