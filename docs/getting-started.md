@@ -52,7 +52,9 @@ Non-interactive (verified sequence):
 sudo SITE_DOMAIN=docs-test.local SITE_TYPE=3 SITE_DB=none bash vps-site-setup.sh site-add
 ```
 
-Pass `SITE_DOMAIN` *after* `sudo` — sudo strips exported env vars by default (see `resolve_site_domain`).
+The domain can also be a positional argument — `sudo bash vps-site-setup.sh site-add docs-test.local` — with the other `SITE_*` env vars (`SITE_TYPE`, `SITE_DB`, …) unchanged.
+
+Pass `SITE_DOMAIN` *after* `sudo` — sudo strips exported env vars by default (see `resolve_site_domain`: the positional argument wins, then `SITE_DOMAIN`).
 
 What `site-add` creates:
 

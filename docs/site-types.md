@@ -16,13 +16,14 @@
 
 `SITE_DOMAIN`, `SITE_TYPE` (`1`-`6` or `auto`, default `auto`), `SITE_REPO_URL`, `SITE_REPO_PATH`, `SITE_DB` (`mariadb`|`postgres`|`none`, default `none`), `SITE_PUBLIC_REL`, `SITE_APP_DIR`, `SITE_PORT`, `SITE_APP_USER`, `SITE_BACKEND_REL`, `SITE_DIST_REL`, `SITE_API_PREFIX`, `SITE_NPM_SCRIPT`, `SITE_PYTHON_EXEC`, `SITE_PYTHON_REL` (used by type 5, default `python`), `GITHUB_REPO`. Values are read by `ask_var`: an env var wins over the prompt default; unset/empty falls back to the default.
 
+The domain itself can also be a positional argument — `site-add <domain>` — which wins over `SITE_DOMAIN` (see `resolve_site_domain`); in non-interactive mode with neither supplied, the script dies with the usage message.
+
 ## Type 1 — PHP / Laravel only (PHP-FPM)
 
-- Nginx: `root <public_dir>`; `location / { try_files $uri $uri/ /index.php?$query_string; }`; `location ~ \.php$ { try_files $uri =404; include snippets/fastcgi-php.conf; fastcgi_pass unix:/run/php/php8.3-fpm.sock; }`.
+- Nginx: `root <public_dir>`; `location / { try_files $uri $uri/ /index.php?$query_string; }`; `location ~ \.php$ { include snippets/fastcgi-php.conf; fastcgi_pass unix:/run/php/php8.3-fpm.sock; }`.
 - No systemd unit. PHP-FPM socket `/run/php/php8.3-fpm.sock`.
 - `SITE_PUBLIC_REL` (default `public`); `public_dir = site_dir/<rel>`. Placeholder `index.php` created if missing.
 - Env: `SITE_PUBLIC_REL`. DB credentials appended to `<site_dir>/.env` when it exists.
-- ⚠ Types 1 and 5 are currently broken — see Known issue below.
 
 ## Type 2 — Node.js standalone
 
@@ -46,10 +47,9 @@
 
 ## Type 5 — Laravel + Python service
 
-- Nginx: serves PHP from `public_dir=<app_dir>/public`; proxies `<api_prefix>` (default `/python`) to `http://127.0.0.1:<port>`; `location / { try_files $uri $uri/ /index.php?$query_string; }`; PHP block with `snippets/fastcgi-php.conf` (see known issue).
+- Nginx: serves PHP from `public_dir=<app_dir>/public`; proxies `<api_prefix>` (default `/python`) to `http://127.0.0.1:<port>`; `location / { try_files $uri $uri/ /index.php?$query_string; }`; PHP block with `snippets/fastcgi-php.conf`.
 - Systemd unit `python-<domain>`, `WorkingDirectory=<python_dir>` (`app_dir/<python_rel>`, default `python`), `ExecStart` default `python3 -m uvicorn main:app --host 127.0.0.1 --port <port>` (overridable via `SITE_PYTHON_EXEC`), port default `8000`.
 - Env: `SITE_APP_DIR` (default `site_dir`), `SITE_PUBLIC_REL` (default `public`), `SITE_PYTHON_REL` (default `python`), `SITE_API_PREFIX` (default `/python`), `SITE_PORT` (default `8000`), `SITE_APP_USER` (default `deploy`), `SITE_PYTHON_EXEC`.
-- ⚠ Types 1 and 5 are currently broken — see Known issue below.
 
 ## Type 6 — Python standalone
 
@@ -87,9 +87,9 @@ Credentials are printed once (`host: 127.0.0.1  database: …  user: …  passwo
 
 `node-<domain>` / `python-<domain>`, where every `.` and `-` in the domain becomes `-` (e.g. `docs-test.local` → `node-docs-test-local`).
 
-## Known issue: PHP types 1 and 5 fail `nginx -t` (issue #7)
+## Fixed issue: PHP types 1 and 5 failed `nginx -t` (issue #7)
 
-**Status: open.** On stock Ubuntu 24.04, types 1 and 5 generate a `location ~ \.php$` block that contains both `try_files $uri =404;` and `include snippets/fastcgi-php.conf;`. Ubuntu's `snippets/fastcgi-php.conf` already defines its own `try_files`, so nginx reports:
+**Status: fixed.** Types 1 and 5 used to generate a `location ~ \.php$` block containing both `try_files $uri =404;` and `include snippets/fastcgi-php.conf;`. Ubuntu's `snippets/fastcgi-php.conf` already defines its own `try_files`, so nginx reported:
 
 ```
 2026/… [emerg] …: "try_files" directive is duplicate in /etc/nginx/snippets/fastcgi-php.conf:5
@@ -97,6 +97,6 @@ nginx: configuration file /etc/nginx/nginx.conf test failed
 ERROR: Nginx validation failed. Removed enabled symlink; inspect /etc/nginx/sites-available/<domain>.
 ```
 
-The enabled symlink is removed and the site is left unusable. `site-add` exits non-zero. Workaround until fixed: edit the generated conf to keep only one `try_files` (drop either the hand-written line or the `include`), then `sudo nginx -t && sudo systemctl reload nginx`. Types 2, 3, 4, 6 and `auto` (when not resolving to 1/5) are unaffected.
+The hand-written `try_files` was removed from both templates; the block now relies on the snippet's own `try_files` plus `fastcgi_pass`. Verified on Ubuntu 24.04: both types provision, `nginx -t` passes, and PHP-FPM serves.
 
 Issue: https://github.com/giangvincent/vps-monitoring/issues/7
