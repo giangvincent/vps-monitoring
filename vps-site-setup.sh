@@ -38,6 +38,9 @@ readonly PANEL_PORT="${PANEL_PORT:-9001}"
 
 NONINTERACTIVE="${NONINTERACTIVE:-0}"
 
+# Defaults so save_site_meta can read them even when SITE_DB=none.
+DB_ENGINE="none"; DB_NAME=""; DB_USER=""; DB_PASS=""
+
 say()  { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 warn() { printf '\n\033[1;33mWARNING: %s\033[0m\n' "$*" >&2; }
 die()  { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -54,7 +57,9 @@ confirm() {
 
 # Ask for a value: env var wins (panel/non-interactive), else read, else default.
 ask_var() {
-  local name="$1" prompt="$2" default="${3:-}" val="${!name:-}"
+  local name="$1" prompt="$2" default="${3:-}"
+  # ${!name:-} needs its own statement: bash expands all words of a single local before assigning any.
+  local val="${!name:-}"
   if [[ -n "$val" ]]; then printf '%s\n' "$val"; return; fi
   if [[ "$NONINTERACTIVE" == 1 ]]; then printf '%s\n' "$default"; return; fi
   read -r -p "${prompt}${default:+ [${default}]}: " val
@@ -554,14 +559,15 @@ install_tool() {
 # 2. Site types (1-6)
 # ----------------------------------------------------------------------------
 choose_site_type() {
-  printf '\nChoose application type:\n'
-  printf '  1) PHP / Laravel only (PHP-FPM)\n'
-  printf '  2) Node.js standalone (Nginx reverse proxy + systemd)\n'
-  printf '  3) Static frontend only (Vue/React/Vite build served by Nginx)\n'
-  printf '  4) Vite frontend + Node.js backend in same project (SPA + API)\n'
-  printf '  5) Laravel + Python service in same project (PHP app + Python sidecar)\n'
-  printf '  6) Python standalone (Nginx reverse proxy + systemd)\n'
-  printf '  auto) detect from a cloned repo\n'
+  # Menu goes to stderr: stdout carries only the selected type.
+  printf '\nChoose application type:\n' >&2
+  printf '  1) PHP / Laravel only (PHP-FPM)\n' >&2
+  printf '  2) Node.js standalone (Nginx reverse proxy + systemd)\n' >&2
+  printf '  3) Static frontend only (Vue/React/Vite build served by Nginx)\n' >&2
+  printf '  4) Vite frontend + Node.js backend in same project (SPA + API)\n' >&2
+  printf '  5) Laravel + Python service in same project (PHP app + Python sidecar)\n' >&2
+  printf '  6) Python standalone (Nginx reverse proxy + systemd)\n' >&2
+  printf '  auto) detect from a cloned repo\n' >&2
   ask_var SITE_TYPE "Selection [1-6|auto]" "auto"
 }
 
