@@ -52,6 +52,7 @@ probes_lock = threading.Lock()
 sizes = {}             # dir -> (ts, bytes)
 detect_cache = {"t": 0.0, "data": None}
 public_ip_cache = {"t": 0.0, "ip": ""}
+gh_cache = {}          # path -> (ts, data)
 _cpu_prev = None
 
 MIME = {".html": "text/html", ".js": "text/javascript", ".css": "text/css",

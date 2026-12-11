@@ -1,16 +1,16 @@
 # Troubleshooting
 
-## Known bug: PHP types 1 and 5 fail `nginx -t` (issue #7)
+## PHP types 1 and 5 failed `nginx -t` (issue #7, fixed)
 
-- **Symptom:** `site-add` (or panel "Provision site") for type 1/5 exits with:
+- **Symptom (no longer reproducible on current main):** `site-add` (or panel "Provision site") for type 1/5 exited with:
   ```
   [emerg] …: "try_files" directive is duplicate in /etc/nginx/snippets/fastcgi-php.conf:5
   nginx: configuration file /etc/nginx/nginx.conf test failed
   ERROR: Nginx validation failed. Removed enabled symlink; inspect /etc/nginx/sites-available/<domain>.
   ```
-- **Cause:** the generated `location ~ \.php$` block sets `try_files $uri =404;` **and** `include snippets/fastcgi-php.conf;`, whose own `try_files` conflicts.
-- **Workaround (until fixed):** edit `/etc/nginx/sites-available/<domain>`, keep only one `try_files`, then `sudo nginx -t && sudo systemctl reload nginx`.
-- **Status:** open. Issue: https://github.com/giangvincent/vps-monitoring/issues/7
+- **Cause:** the generated `location ~ \.php$` block set `try_files $uri =404;` **and** `include snippets/fastcgi-php.conf;`, whose own `try_files` conflicts.
+- **Fix:** the hand-written `try_files` was removed; the block now uses the snippet's `try_files` plus `fastcgi_pass`. If you hit it on an older checkout, edit `/etc/nginx/sites-available/<domain>`, keep only one `try_files`, then `sudo nginx -t && sudo systemctl reload nginx`.
+- **Status:** fixed. Issue: https://github.com/giangvincent/vps-monitoring/issues/7
 
 ## Firewall not auto-enabled
 

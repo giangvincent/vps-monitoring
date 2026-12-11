@@ -73,4 +73,4 @@ All use `appleboy/ssh-action@v1.0.3` with `host/username/key/port` from the four
 
 ## Honest boundary
 
-Verified only in a container (issue #2): secrets, the real SSH path, DNS, HTTPS and an actual runner deploy are **not** verifiable without a real GitHub repository, a GitHub-hosted runner and a public VPS endpoint. The checklist above is the manual part you must complete yourself. PHP types 1 and 5 are additionally blocked by the known issue #7.
+Verified only in a container (issue #2): secrets, the real SSH path, DNS, HTTPS and an actual runner deploy are **not** verifiable without a real GitHub repository, a GitHub-hosted runner and a public VPS endpoint. The checklist above is the manual part you must complete yourself.

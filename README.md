@@ -41,8 +41,7 @@ sudo bash vps-site-setup.sh panel          # optional web panel on :9001
 
 ## Known issues
 
-- PHP site types (1, 5) fail `nginx -t` on stock Ubuntu 24.04 — [#7](https://github.com/giangvincent/vps-monitoring/issues/7)
-- Panel GitHub Actions mirror endpoints crash with a `NameError` — [#8](https://github.com/giangvincent/vps-monitoring/issues/8)
+None currently open. (PHP site types 1/5 and the panel GitHub Actions mirror were fixed in [#7](https://github.com/giangvincent/vps-monitoring/issues/7) and [#8](https://github.com/giangvincent/vps-monitoring/issues/8).)
 
 ## Requirements
 

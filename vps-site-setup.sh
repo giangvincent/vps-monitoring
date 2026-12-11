@@ -674,7 +674,6 @@ server {
     error_log  /var/log/nginx/${domain}.error.log;
     location / { try_files \$uri \$uri/ /index.php?\$query_string; }
     location ~ \\.php$ {
-        try_files \$uri =404;
         include snippets/fastcgi-php.conf;
         fastcgi_pass unix:${php_socket};
     }
@@ -902,7 +901,6 @@ server {
     }
     location / { try_files \$uri \$uri/ /index.php?\$query_string; }
     location ~ \\.php$ {
-        try_files \$uri =404;
         include snippets/fastcgi-php.conf;
         fastcgi_pass unix:${php_socket};
     }

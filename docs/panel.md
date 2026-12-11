@@ -50,13 +50,13 @@ Actions are subprocesses of `/opt/vps-site-setup/vps-site-setup.sh` (or `systemc
 
 The **Provision site** form maps to environment variables (`ENV_MAP`): `domain`→`SITE_DOMAIN`, `type`→`SITE_TYPE`, `repo`→`SITE_REPO_URL`, `db`→`SITE_DB`, `github`→`GITHUB_REPO`. Auto-detect requires a Git URL (or pick a type manually).
 
-Known product bug: provisioning **PHP types (1, 5)** fails `nginx -t` (duplicate `try_files` from `snippets/fastcgi-php.conf`) — issue [#7](https://github.com/giangvincent/vps-monitoring/issues/7). The panel's Provision action surfaces the failure in the streamed log (screenshot `images/panel-action-log.png`). Static (type 3) provisioning succeeds.
+Provisioning **PHP types (1, 5)** used to fail `nginx -t` (duplicate `try_files` from `snippets/fastcgi-php.conf`) — fixed in issue [#7](https://github.com/giangvincent/vps-monitoring/issues/7). The screenshot `images/panel-action-log.png` captured that failure before the fix; static (type 3) provisioning always succeeded.
 
 ## GitHub Actions mirror
 
 Needs a read-only PAT in `/etc/vps-panel/github.token` and a GitHub repo set per site (`GITHUB_REPO` / the panel form's GitHub repo field). Shows the last 5 workflow runs and their job steps; **Deploy now (local)** runs the local deploy (`script deploy <domain>`).
 
-Known product bug: the runs/jobs endpoints currently crash with a `NameError` (`gh_cache` is used but never initialized) — issue [#8](https://github.com/giangvincent/vps-monitoring/issues/8). **Deploy now (local)** works regardless.
+The runs/jobs endpoints used to crash with a `NameError` (`gh_cache` was used but never initialized) — fixed in issue [#8](https://github.com/giangvincent/vps-monitoring/issues/8).
 
 ## Configuration
 
