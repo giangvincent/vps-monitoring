@@ -75,4 +75,28 @@ out="$(bash -c '
 [[ "$out" == *"No domain supplied"* ]] \
   || fail "site-add must explain that no domain was supplied: $out"
 
+# --- 6. auto type + SITE_REPO_URL + a not-yet-created site dir must clone ---
+# Bug: the pre-detect clone guard required the site dir to already exist
+# (`-d "$site_dir"`). A fresh provision has no /var/www/<domain> yet, so the
+# guard skipped the clone and add_site died with "auto type needs a repo: set
+# SITE_REPO_URL or SITE_REPO_PATH" even though SITE_REPO_URL was supplied; the
+# clone fallback after type detection was unreachable because the repo check
+# died first. clone_repo is stubbed: the real one needs root/chown/sudo and
+# network, and the stub ends the subshell before post-detect provisioning.
+out="$(bash -c '
+  source "$1" help >/dev/null 2>&1
+  need_root() { :; }
+  clone_repo() { printf "CLONE_CALLED\n"; exit 0; }
+  unset SITE_REPO_PATH SITE_DOMAIN
+  export SITE_TYPE=auto
+  export SITE_REPO_URL=https://example.com/repo.git
+  NONINTERACTIVE=1
+  main site-add auto-repro.example
+' _ "$SCRIPT_DIR/vps-site-setup.sh" 2>&1 || true)"
+
+[[ "$out" != *"auto type needs a repo"* ]] \
+  || fail "auto + SITE_REPO_URL with a missing site dir must not die asking for a repo: $out"
+[[ "$out" == *"CLONE_CALLED"* ]] \
+  || fail "auto + SITE_REPO_URL with a missing site dir must invoke the clone step: $out"
+
 printf 'ok: vps-site-setup\n'

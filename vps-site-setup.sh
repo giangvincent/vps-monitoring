@@ -630,7 +630,7 @@ Usage: ${SCRIPT_NAME} site-add <domain>
 
   if [[ "$type" == "auto" ]]; then
     local repo_path="${SITE_REPO_PATH:-$site_dir}"
-    if [[ -n "${SITE_REPO_URL:-}" && -d "$site_dir" && -z "$(ls -A "$site_dir" 2>/dev/null)" ]]; then
+    if [[ -n "${SITE_REPO_URL:-}" && -z "$(ls -A "$site_dir" 2>/dev/null)" ]]; then
       clone_repo "$site_dir" "$SITE_REPO_URL"; cloned=1
     fi
     [[ -d "$repo_path" ]] || die "auto type needs a repo: set SITE_REPO_URL or SITE_REPO_PATH."
