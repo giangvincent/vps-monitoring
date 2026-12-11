@@ -11,7 +11,7 @@ set -Eeuo pipefail
 #   all              setup + panel
 #   detect [--json]  installed-stack detection
 #   install <tool>   nginx|mariadb|postgresql|php|composer|git|node|python|certbot|all
-#   site-add         non-interactive site provisioning (env vars, see usage)
+#   site-add <domain> non-interactive site provisioning (arg or env vars, see usage)
 #   deploy <domain>  run the site's deploy steps locally (same steps as CI)
 #   cicd             GitHub Actions CI/CD preparation (non-interactive)
 #
@@ -595,6 +595,13 @@ fix_web_ownership() {
   find "$dir" -type f -exec chmod 640 {} \;
 }
 
+# Resolve the site domain: positional argument wins, then SITE_DOMAIN env var.
+resolve_site_domain() {
+  local domain="${1:-}"
+  [[ -n "$domain" ]] || domain="$(ask_var SITE_DOMAIN "Enter full hostname (e.g. example.com or api.example.com)" "")"
+  printf '%s\n' "${domain,,}"
+}
+
 add_site() {
   local domain type site_dir="" public_dir="" conf_file enabled_file
   local php_socket="/run/php/php8.3-fpm.sock"
@@ -604,8 +611,11 @@ add_site() {
   local github_repo db_engine db_name="" db_user="" db_pass=""
   local cloned=0
 
-  domain="$(ask_var SITE_DOMAIN "Enter full hostname (e.g. example.com or api.example.com)" "")"
-  domain="${domain,,}"
+  domain="$(resolve_site_domain "${1:-}")"
+  [[ -n "$domain" ]] || die "No domain supplied.
+Usage: ${SCRIPT_NAME} site-add <domain>
+   or: sudo SITE_DOMAIN=example.com bash ${SCRIPT_NAME} site-add
+   (sudo drops exported env vars, so pass SITE_DOMAIN after sudo)"
   valid_hostname "$domain" || die "Invalid hostname: $domain"
 
   conf_file="${NGINX_AVAILABLE}/${domain}"
@@ -1262,9 +1272,9 @@ Usage: sudo bash vps-site-setup.sh [command]
   all               setup + panel
   detect [--json]   show installed stack / machine-readable output
   install <tool>    nginx|mariadb|postgresql|php|composer|git|node|python|certbot|all
-  site-add          non-interactive site provisioning. Env vars:
-                      SITE_DOMAIN (required)
-                      SITE_TYPE   1-6 or auto (default auto)
+  site-add <domain>  non-interactive site provisioning. Domain as argument or
+                     SITE_DOMAIN env var (required). Other env vars:
+                       SITE_TYPE   1-6 or auto (default auto)
                       SITE_REPO_URL, SITE_REPO_PATH
                       SITE_DB     mariadb|postgres|none (default none)
                       SITE_PUBLIC_REL, SITE_APP_DIR, SITE_PORT, SITE_APP_USER,
@@ -1328,7 +1338,7 @@ main() {
     all)     NONINTERACTIVE=1; need_root; install_base_stack; panel_install ;;
     detect)  detect_stack "${1:-}" ;;
     install) NONINTERACTIVE=1; need_root; install_tool "${1:-}" ;;
-    site-add) NONINTERACTIVE=1; need_root; add_site ;;
+    site-add) NONINTERACTIVE=1; need_root; add_site "${1:-}" ;;
     deploy)  NONINTERACTIVE=1; deploy_local_site "${1:-}" ;;
     cicd)    NONINTERACTIVE=1; need_root; prepare_cicd ;;
     help|-h|--help) usage ;;
