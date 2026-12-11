@@ -14,7 +14,9 @@
 services:
   vps:
     container_name: ddev-${DDEV_SITENAME}-vps
-    image: jrei/systemd-ubuntu:24.04
+    build:
+      context: .
+      dockerfile: vps-test.Dockerfile
     hostname: vps-test
     privileged: true
     stop_grace_period: 10s
