@@ -1,6 +1,6 @@
 ---
-version: 4
-updated_at: 2026-12-11T04:40:00Z
+version: 5
+updated_at: 2026-12-11T05:00:00Z
 branch: agent-loop/vps-site-setup-docs-20261211-1002
 goal: "Produce the VPS Site Setup documentation set per wayfinder map #1: README + docs/{getting-started,site-types,cicd,panel,architecture,development,troubleshooting}.md + GLOSSARY.md + docs/images/ screenshots, in English, every command verified against vps-site-setup.sh and smoke-tested in the test container, wayfinder tickets resolved, ending merge-ready."
 acceptance_criteria:
@@ -44,9 +44,9 @@ artifact_bundle:
     - "docs/automation/runs/vps-site-setup-docs-correction-1.md"
   revised_plan: null
 gate_status:
-  current_phase: review
+  current_phase: done
   blocked: false
-  reason: "correction round 1 applied (judge fail → two majors fixed + minor); re-entering review"
+  reason: "pass: proof pass (AC1-AC5), judge round 2 pass (round 1 fail → correction-1 fixed both majors + minor), merge gate pending operator merge"
 ---
 
 # Run: vps-site-setup-docs

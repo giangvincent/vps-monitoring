@@ -11,3 +11,21 @@
 
 ---
 *Round 1, produced by an isolated P3 judge subagent consuming the artifact bundle only. Corrections applied in correction-1; round 2 verdict follows below.*
+
+---
+
+# Judge verdict — vps-site-setup-docs (round 2 — FINAL)
+
+**Verdict**: pass
+
+**Findings**:
+- (none)
+
+**Notes**:
+- AC2 menu quote: all 7 lines byte-identical after stripping printf scaffolding.
+- AC5 map #1 has the five template sections in order with all five decision links under "Decisions so far", including #2 and #3.
+- Proof record now honestly describes judge-driven corrections; correction-1 record present with deterministic re-checks.
+- Bundle spot-checks pass: README quick start matches ticket #2's verified sequence; docs/images/ has 5 PNGs referenced by README.md and docs/panel.md.
+
+---
+*Round 2, produced by an isolated P3 judge subagent consuming the artifact bundle only.*
